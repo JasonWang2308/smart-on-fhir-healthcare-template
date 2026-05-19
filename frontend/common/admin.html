@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>後台管理 - Rehab Admin</title>
+    <script src="CONFIG-V1.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Header -->
+    <div class="bg-blue-600 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">管理後台</h1>
+
+        <div class="flex gap-2">
+            <button onclick="goToIndex()"
+                class="bg-white text-blue-600 px-3 py-1 rounded hover:bg-gray-100 font-semibold">
+                ← 返回主頁
+            </button>
+            <button onclick="logout()"
+                class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">
+                登出
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto mt-6 p-4 bg-white rounded shadow">
+
+        <h2 class="text-lg font-semibold mb-4">使用者列表</h2>
+
+        <!-- Users Table -->
+        <table class="w-full border">
+            <thead>
+                <tr class="bg-gray-200">
+                    <th class="border p-2">ID</th>
+                    <th class="border p-2">帳號</th>
+                    <th class="border p-2">Email</th>
+                    <th class="border p-2">操作</th>
+                </tr>
+            </thead>
+            <tbody id="userTable"></tbody>
+        </table>
+
+        <p id="msg" class="text-red-500 mt-4"></p>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("jwt");
+
+        // ------------------------------
+        //  若無 token → 回 login
+        // ------------------------------
+        if (!token) {
+            alert("請先登入");
+            window.location.href = "login.html";
+        }
+
+        // ------------------------------
+        //  驗證是否為 admin
+        // ------------------------------
+        function parseJwt(token) {
+            try {
+                return JSON.parse(atob(token.split('.')[1]));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        const payload = parseJwt(token);
+
+        if (!payload || payload.sub !== "admin") {
+            alert("你不是管理者，無法進入後台");
+            window.location.href = "index.html";
+        }
+
+        // ------------------------------
+        //  讀取使用者
+        // ------------------------------
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${CONFIG.apiBase}/auth/users`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (!res.ok) {
+                    document.getElementById("msg").innerText = "讀取使用者失敗";
+                    return;
+                }
+
+                const list = await res.json();
+                renderUsers(list);
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("msg").innerText = "伺服器連線失敗";
+            }
+        }
+
+        // ------------------------------
+        //  渲染使用者列表
+        // ------------------------------
+        function renderUsers(list) {
+            const table = document.getElementById("userTable");
+            table.innerHTML = "";
+
+            list.forEach(u => {
+                table.innerHTML += `
+                <tr>
+                    <td class="border p-2 text-center">${u.id}</td>
+                    <td class="border p-2 text-center">${u.username}</td>
+                    <td class="border p-2 text-center">${u.email}</td>
+                    <td class="border p-2 text-center">
+                        ${
+                            u.username === "admin"
+                            ? `<span class="text-gray-400">(不可刪除)</span>`
+                            : `<button class="bg-red-500 text-white px-2 py-1 rounded"
+                                      onclick="deleteUser(${u.id})">
+                                      刪除
+                               </button>`
+                        }
+                    </td>
+                </tr>`;
+            });
+        }
+
+        // ------------------------------
+        //  刪除使用者
+        // ------------------------------
+        async function deleteUser(id) {
+            if (!confirm("確定要刪除？")) return;
+
+            const res = await fetch(`${CONFIG.apiBase}/auth/users/${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if (res.ok) {
+                alert("刪除成功");
+                loadUsers();
+            } else {
+                alert("刪除失敗");
+            }
+        }
+
+        // ------------------------------
+        //  返回主頁
+        // ------------------------------
+        function goToIndex() {
+            window.location.href = "index.html";
+        }
+
+        // ------------------------------
+        //  登出
+        // ------------------------------
+        function logout() {
+            localStorage.removeItem("jwt");
+            window.location.href = "login.html";
+        }
+
+        // ------------------------------
+        // 初始化
+        // ------------------------------
+        loadUsers();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>評估指標填寫｜Healthcare App Template</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="CONFIG-V1.js"></script>
+
+  <style>
+    :root {
+      /* 天青藍色系配色 */
+      --color-primary: #0891B2;
+      --color-primary-light: #06B6D4;
+      --color-primary-dark: #0E7490;
+      --color-accent: #22D3EE;
+      --color-accent-light: #67E8F9;
+
+      /* 背景色系 */
+      --color-bg: #F0FDFA;
+      --color-bg-secondary: #ECFEFF;
+      --color-surface: #FFFFFF;
+
+      /* 文字色系 */
+      --color-text: #1F2937;
+      --color-text-secondary: #6B7280;
+      --color-text-muted: #9CA3AF;
+
+      /* 狀態色 */
+      --color-success: #10B981;
+      --color-danger: #EF4444;
+      --color-warning: #F59E0B;
+
+      /* 陰影 */
+      --shadow-sm: 0 1px 2px 0 rgba(8, 145, 178, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(8, 145, 178, 0.1), 0 2px 4px -1px rgba(8, 145, 178, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(8, 145, 178, 0.1), 0 4px 6px -2px rgba(8, 145, 178, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%);
+      color: var(--color-text);
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .header-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      margin-top: 0.25rem;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateX(-3px);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .form-card {
+      background: var(--color-surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--color-bg-secondary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-weight: 500;
+      color: var(--color-text);
+      font-size: 0.95rem;
+    }
+
+    .form-group label .required {
+      color: var(--color-danger);
+      margin-left: 0.25rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.75rem;
+      border: 2px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .form-group input.error {
+      border-color: var(--color-danger);
+    }
+
+    .form-group .error-message {
+      color: var(--color-danger);
+      font-size: 0.85rem;
+      margin-top: -0.25rem;
+    }
+
+    .form-group .helper-text {
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+      margin-top: -0.25rem;
+    }
+
+    /* Assessment Grid */
+    .assessment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .assessment-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .assessment-item label {
+      font-weight: 600;
+      color: var(--color-text);
+      font-size: 1.1rem;
+    }
+
+    .assessment-item .range-info {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* 放大勾選框 */
+    .assessment-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .assessment-item .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      font-weight: normal;
+      font-size: 1.05rem;
+    }
+
+    /* 項目編號樣式 */
+    .item-number {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-right: 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.875rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #E5E7EB;
+      color: var(--color-text);
+    }
+
+    .btn-secondary:hover {
+      background: #D1D5DB;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top: 3px solid white;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    .btn-primary.loading .btn-text {
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Alert */
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: #D1FAE5;
+      color: #065F46;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .alert-error {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-left: 4px solid var(--color-danger);
+    }
+
+    /* Responsive */
+
+    /* 平板（768px 以下）- 評估指標變成單欄 */
+    @media (max-width: 768px) {
+      .assessment-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .main-container {
+        padding: 0 0.75rem;
+      }
+
+      .form-card {
+        padding: 1.75rem;
+      }
+    }
+
+    /* 手機（640px 以下）- 優化字體和間距 */
+    @media (max-width: 640px) {
+      .header-title h1 {
+        font-size: 1.5rem;
+      }
+
+      .form-card {
+        padding: 1.5rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* 評估指標單欄排列 */
+      .assessment-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      /* 調整字體大小避免太大 */
+      .assessment-item label {
+        font-size: 1rem;
+      }
+
+      .assessment-item .range-info {
+        font-size: 0.85rem;
+      }
+
+      .assessment-item .checkbox-label {
+        font-size: 0.95rem;
+      }
+
+      /* 按鈕垂直排列 */
+      .button-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* 極小手機（480px 以下）- 進一步優化 */
+    @media (max-width: 480px) {
+      .header-title h1 {
+        font-size: 1.25rem;
+      }
+
+      .form-card {
+        padding: 1.25rem;
+      }
+
+      .assessment-item label {
+        font-size: 0.95rem;
+      }
+
+      .assessment-item input[type="number"] {
+        font-size: 1rem;
+        padding: 0.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <div class="header-title">
+        <h1>評估指標填寫</h1>
+        <p>為病人填寫或補充評估指標資料</p>
+      </div>
+      <a href="index.html" class="back-btn">
+        <span>←</span>
+        <span>返回主頁</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <!-- Alert Messages -->
+    <div id="alertSuccess" class="alert alert-success"></div>
+    <div id="alertError" class="alert alert-error"></div>
+
+    <!-- Form -->
+    <form id="patientForm">
+      <!-- 基本資料（統一隱藏，不再填寫） -->
+      <div class="form-card" style="display: none;">
+        <h2 class="form-section-title">基本資料</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="patientName">姓名<span class="required">*</span></label>
+            <input type="text" id="patientName" name="patientName" required>
+            <span class="error-message" id="nameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="nationalId">National ID號<span class="required">*</span></label>
+            <input type="text" id="nationalId" name="nationalId" required maxlength="10">
+            <span class="helper-text">請輸入台灣National ID No.（例：IDDEMO0001）</span>
+            <span class="error-message" id="nationalIdError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="healthCardId">Insurance Card No.<span class="required">*</span></label>
+            <input type="text" id="healthCardId" name="healthCardId" required maxlength="10">
+            <span class="helper-text">請輸入Insurance Card No.（10位數字）</span>
+            <span class="error-message" id="healthCardIdError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="gender">性別<span class="required">*</span></label>
+            <select id="gender" name="gender" required>
+              <option value="">請選擇</option>
+              <option value="male">男性</option>
+              <option value="female">女性</option>
+            </select>
+            <span class="error-message" id="genderError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="birthDate">出生日期<span class="required">*</span></label>
+            <input type="date" id="birthDate" name="birthDate" required max="9999-12-31">
+            <span class="error-message" id="birthDateError"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 評估指標 -->
+      <div class="form-card">
+        <h2 class="form-section-title">評估指標</h2>
+        <div class="assessment-grid">
+          <div class="assessment-item">
+            <label for="mmse"><span class="item-number">1.</span> 簡易智能評估 (MMSE)</label>
+            <span class="range-info">範圍：0-30</span>
+            <input type="number" id="mmse" name="mmse" min="0" max="30" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="mmse-none" onchange="toggleInput('mmse')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="mmseError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="mas"><span class="item-number">2.</span> 改良式艾氏量表 (MAS)</label>
+            <span class="range-info">範圍：0-4</span>
+            <input type="number" id="mas" name="mas" min="0" max="4" step="0.5">
+            <label class="checkbox-label">
+              <input type="checkbox" id="mas-none" onchange="toggleInput('mas')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="masError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="miUl"><span class="item-number">3.</span> 上肢運動指數 (MI_UL)</label>
+            <span class="range-info">範圍：0-99</span>
+            <input type="number" id="miUl" name="miUl" min="0" max="99" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="miUl-none" onchange="toggleInput('miUl')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="miUlError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="tct"><span class="item-number">4.</span> 軀幹控制測試 (TCT)</label>
+            <span class="range-info">範圍：0-100</span>
+            <input type="number" id="tct" name="tct" min="0" max="100" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="tct-none" onchange="toggleInput('tct')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="tctError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="reach"><span class="item-number">5.</span> 伸手測試 (Reach)</label>
+            <span class="range-info">範圍：0-5</span>
+            <input type="number" id="reach" name="reach" min="0" max="5" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="reach-none" onchange="toggleInput('reach')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="reachError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="handToMouth"><span class="item-number">6.</span> 手到口測試 (HandToMouth)</label>
+            <span class="range-info">範圍：0-5</span>
+            <input type="number" id="handToMouth" name="handToMouth" min="0" max="5" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="handToMouth-none" onchange="toggleInput('handToMouth')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="handToMouthError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="pinch"><span class="item-number">7.</span> 捏力測試 (Pinch)</label>
+            <span class="range-info">範圍：0-42</span>
+            <input type="number" id="pinch" name="pinch" min="0" max="42" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="pinch-none" onchange="toggleInput('pinch')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="pinchError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="nineHole"><span class="item-number">8.</span> 九洞釘測試 (NineHole)</label>
+            <span class="range-info">範圍：0-999 (秒)</span>
+            <input type="number" id="nineHole" name="nineHole" min="0" max="999" step="0.1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="nineHole-none" onchange="toggleInput('nineHole')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="nineHoleError"></span>
+          </div>
+
+          <div class="assessment-item">
+            <label for="boxBlock"><span class="item-number">9.</span> 盒塊測試 (BoxBlock)</label>
+            <span class="range-info">範圍：0-100</span>
+            <input type="number" id="boxBlock" name="boxBlock" min="0" max="100" step="1">
+            <label class="checkbox-label">
+              <input type="checkbox" id="boxBlock-none" onchange="toggleInput('boxBlock')">
+              <span>無</span>
+            </label>
+            <span class="error-message" id="boxBlockError"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='index.html'">
+          取消
+        </button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span class="spinner"></span>
+          <span class="btn-text">儲存並提交</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- 倒計時 Modal -->
+    <div id="countdownModal" class="modal">
+      <div class="modal-content" style="max-width: 500px; text-align: center;">
+        <div class="modal-header" style="border-bottom: none; justify-content: center;">
+          <h2 style="color: var(--color-success);">✅ 提交成功</h2>
+        </div>
+        <div class="modal-body" style="padding: 2rem;">
+          <div style="font-size: 4rem; font-weight: 700; color: var(--color-primary); margin: 1rem 0;" id="countdownNumber">60</div>
+          <div style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+            頁面將在 <span id="countdownText" style="font-weight: 600; color: var(--color-primary);">60</span> 秒後自動返回主頁
+          </div>
+          <div style="color: var(--color-text-muted); font-size: 0.9rem;">
+            請稍候，正在等待伺服器更新資料...
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    /* Modal 樣式 */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      max-width: 90%;
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <script>
+    // ========================================
+    // 全域變數
+    // ========================================
+    const form = document.getElementById('patientForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const alertSuccess = document.getElementById('alertSuccess');
+    const alertError = document.getElementById('alertError');
+
+    // ========================================
+    // 「無」checkbox 切換函數
+    // ========================================
+    function toggleInput(fieldId) {
+      const input = document.getElementById(fieldId);
+      const checkbox = document.getElementById(fieldId + '-none');
+
+      if (checkbox.checked) {
+        // 勾選「無」時，清空並禁用輸入框
+        input.value = '';
+        input.disabled = true;
+        input.style.backgroundColor = '#f3f4f6';
+        input.style.cursor = 'not-allowed';
+      } else {
+        // 取消勾選「無」時，啟用輸入框
+        input.disabled = false;
+        input.style.backgroundColor = '';
+        input.style.cursor = '';
+      }
+    }
+
+    // ========================================
+    // 驗證函數
+    // ========================================
+
+    // 台灣National ID驗證
+    function validateTaiwanID(id) {
+      const regex = /^[A-Z][12]\d{8}$/;
+      if (!regex.test(id)) return false;
+
+      const letterValue = {
+        A:10, B:11, C:12, D:13, E:14, F:15, G:16, H:17, I:34, J:18,
+        K:19, L:20, M:21, N:22, O:35, P:23, Q:24, R:25, S:26, T:27,
+        U:28, V:29, W:32, X:30, Y:31, Z:33
+      };
+
+      const firstLetter = id.charAt(0);
+      const n1 = Math.floor(letterValue[firstLetter] / 10);
+      const n2 = letterValue[firstLetter] % 10;
+
+      const weights = [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1];
+      let sum = n1 * weights[0] + n2 * weights[1];
+
+      for (let i = 1; i < 10; i++) {
+        sum += parseInt(id.charAt(i)) * weights[i + 1];
+      }
+
+      return sum % 10 === 0;
+    }
+
+    // Insurance Card No.驗證（簡化版）
+    function validateHealthCard(id) {
+      return /^\d{12}$/.test(id);
+    }
+
+    // 顯示錯誤訊息
+    function showError(fieldId, message) {
+      const errorElement = document.getElementById(fieldId + 'Error');
+      const inputElement = document.getElementById(fieldId);
+      if (errorElement) errorElement.textContent = message;
+      if (inputElement) inputElement.classList.add('error');
+    }
+
+    // 清除錯誤訊息
+    function clearError(fieldId) {
+      const errorElement = document.getElementById(fieldId + 'Error');
+      const inputElement = document.getElementById(fieldId);
+      if (errorElement) errorElement.textContent = '';
+      if (inputElement) inputElement.classList.remove('error');
+    }
+
+    // 顯示Alert
+    function showAlert(type, message) {
+      const alertElement = type === 'success' ? alertSuccess : alertError;
+      alertElement.textContent = message;
+      alertElement.classList.add('show');
+
+      // 自動隱藏
+      setTimeout(() => {
+        alertElement.classList.remove('show');
+      }, 5000);
+
+      // 滾動到頂部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ========================================
+    // 表單驗證
+    // ========================================
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // 清除所有錯誤訊息
+      ['mmse', 'mas', 'miUl', 'tct', 'reach', 'handToMouth', 'pinch', 'nineHole', 'boxBlock'].forEach(clearError);
+
+      let isValid = true;
+
+      // 只驗證評估指標範圍（跳過勾選「無」的項目）
+      const assessments = {
+        mmse: { min: 0, max: 30 },
+        mas: { min: 0, max: 4 },
+        miUl: { min: 0, max: 99 },
+        tct: { min: 0, max: 100 },
+        reach: { min: 0, max: 5 },
+        handToMouth: { min: 0, max: 5 },
+        pinch: { min: 0, max: 42 },
+        nineHole: { min: 0, max: 999 },
+        boxBlock: { min: 0, max: 100 }
+      };
+
+      for (const [field, range] of Object.entries(assessments)) {
+        const checkbox = document.getElementById(field + '-none');
+        const input = document.getElementById(field);
+
+        // 如果勾選「無」，跳過驗證
+        if (checkbox && checkbox.checked) {
+          continue;
+        }
+
+        // 如果沒勾選「無」，必須填寫數值
+        const value = parseFloat(input.value);
+        if (input.value === '' || isNaN(value)) {
+          showError(field, '請填寫數值或勾選「無」');
+          isValid = false;
+        } else if (value < range.min || value > range.max) {
+          showError(field, `請輸入 ${range.min}-${range.max} 之間的數值`);
+          isValid = false;
+        }
+      }
+
+      if (!isValid) {
+        showAlert('error', '請修正表單中的錯誤');
+        return;
+      }
+
+      // 提交表單
+      await submitPatientData();
+    });
+
+    // ========================================
+    // 提交資料至FHIR伺服器
+    // ========================================
+    async function submitPatientData() {
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
+      try {
+        // 從 URL 獲取病人 ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('patientId');
+
+        if (!patientId) {
+          throw new Error('缺少病人 ID，無法提交評估資料');
+        }
+
+        console.log('=== 開始提交評估資料 ===');
+        console.log('病人 ID:', patientId);
+
+        // 收集所有評估項目（包含勾選「無」的項目）
+        const assessments = {};
+        const fields = {
+          'mmse': 'MMSE',
+          'mas': 'MAS',
+          'miUl': 'MI_UL',
+          'tct': 'TCT',
+          'reach': 'Reach',
+          'handToMouth': 'HandToMouth',
+          'pinch': 'Pinch',
+          'nineHole': 'NineHole',
+          'boxBlock': 'BoxBlock'
+        };
+
+        for (const [fieldId, code] of Object.entries(fields)) {
+          const checkbox = document.getElementById(fieldId + '-none');
+          const input = document.getElementById(fieldId);
+
+          if (checkbox && checkbox.checked) {
+            // 勾選「無」，標記為未進行
+            assessments[code] = { notPerformed: true };
+          } else if (input.value !== '') {
+            // 有填寫數值
+            assessments[code] = { value: parseFloat(input.value) };
+          }
+        }
+
+        const formData = {
+          patientId: patientId,
+          assessments: assessments
+        };
+
+        console.log('表單資料:', formData);
+
+        // 統一使用 createObservationBundle 提交
+        const bundle = await createObservationBundle(formData);
+        console.log('生成的 Bundle:', JSON.stringify(bundle, null, 2));
+
+        const response = await submitBundle(bundle);
+        console.log('提交響應狀態:', response.status);
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          console.error('Bundle 提交失敗:', errorData);
+          throw new Error('評估資料提交失敗: ' + errorData);
+        }
+
+        const responseData = await response.json();
+        console.log('提交成功，響應資料:', responseData);
+
+        // 顯示倒計時 Modal
+        showCountdownModal(patientId);
+
+      } catch (error) {
+        console.error('提交失敗:', error);
+        showAlert('error', '提交失敗：' + error.message);
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+      }
+    }
+
+    // ========================================
+    // FHIR 資源建立函數
+    // ========================================
+
+    // 建立只包含 Observation 的 Bundle
+    async function createObservationBundle(data) {
+      console.log('=== 建立 Observation Bundle ===');
+      console.log('輸入資料:', data);
+
+      // 查詢現有的 Patient 資源以獲取其 FHIR ID
+      const patient = await searchPatientById(data.patientId);
+      console.log('查詢到的 Patient:', patient);
+
+      if (!patient || !patient.id) {
+        throw new Error('找不到病人資料，請確認病人 ID 是否正確');
+      }
+
+      const patientId = patient.id;
+      const patientName = patient.name?.[0]?.text || patient.name?.[0]?.family || '';
+      console.log('Patient FHIR ID:', patientId);
+      console.log('Patient 姓名:', patientName);
+
+      // 為這次評估生成統一的時間戳（確保同一次評估的所有 Observation 有相同時間）
+      const assessmentTime = new Date().toISOString();
+      console.log('評估時間戳:', assessmentTime);
+
+      const entries = [];
+
+      // 創建 Observation 資源（包含有數值和標記「無」的項目）
+      Object.entries(data.assessments).forEach(([code, valueOrStatus]) => {
+        const observation = createObservationResource(patientId, code, valueOrStatus, patientName, assessmentTime);
+        console.log(`建立 Observation [${code}]:`, observation);
+        entries.push({
+          resource: observation,
+          request: {
+            method: 'POST',
+            url: 'Observation'
+          }
+        });
+      });
+
+      console.log('總共建立了', entries.length, '個 Observation');
+
+      // 返回只包含 Observation 的 Bundle
+      const bundle = {
+        resourceType: 'Bundle',
+        type: 'transaction',
+        entry: entries
+      };
+
+      console.log('完整 Bundle 結構:', bundle);
+      return bundle;
+    }
+
+    // 提交 Bundle 到 FHIR 伺服器
+    async function submitBundle(bundle) {
+      const jwt = localStorage.getItem('jwt');
+      const accessToken = localStorage.getItem('access_token');
+      const token = accessToken || jwt;
+
+      console.log('=== 提交 Bundle 詳細資訊 ===');
+      console.log('目標 URL:', CONFIG.FHIR_BASE);
+      console.log('Token 存在:', !!token);
+      console.log('Bundle 內容:', bundle);
+
+      const response = await fetch(`${CONFIG.FHIR_BASE}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/fhir+json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
+        body: JSON.stringify(bundle)
+      });
+
+      console.log('響應狀態碼:', response.status);
+      console.log('響應狀態文字:', response.statusText);
+
+      // 嘗試讀取響應內容
+      const responseText = await response.clone().text();
+      console.log('完整響應內容:', responseText);
+
+      return response;
+    }
+
+    function createObservationResource(patientId, code, valueOrStatus, patientName = '', effectiveDateTime = null) {
+      const observation = {
+        resourceType: 'Observation',
+        status: 'final',
+        code: {
+          text: code
+        },
+        subject: {
+          reference: `Patient/${patientId}`,
+          display: patientName
+        }
+      };
+
+      // 根據是否為「未進行」來設定不同的欄位
+      if (valueOrStatus.notPerformed) {
+        // 勾選「無」：使用 dataAbsentReason 標記為未進行
+        observation.dataAbsentReason = {
+          coding: [{
+            system: 'http://terminology.hl7.org/CodeSystem/data-absent-reason',
+            code: 'not-performed',
+            display: 'Not Performed'
+          }],
+          text: '未進行此項目'
+        };
+      } else {
+        // 有實際數值：使用 valueQuantity
+        observation.valueQuantity = {
+          value: valueOrStatus.value,
+          unit: getUnitForCode(code)
+        };
+      }
+
+      // 如果提供了時間戳，添加到 Observation
+      if (effectiveDateTime) {
+        observation.effectiveDateTime = effectiveDateTime;
+      }
+
+      return observation;
+    }
+
+    function getUnitForCode(code) {
+      const units = {
+        'MMSE': 'score',
+        'MAS': 'score',
+        'MI_UL': 'score',
+        'TCT': 'score',
+        'Reach': 'score',
+        'HandToMouth': 'score',
+        'Pinch': 'score',
+        'NineHole': 'seconds',
+        'BoxBlock': 'score'
+      };
+      return units[code] || 'score';
+    }
+
+    async function createFHIRResource(resourceType, resource) {
+      const jwt = localStorage.getItem('jwt');
+      const accessToken = localStorage.getItem('access_token');
+      const token = accessToken || jwt;
+
+      const response = await fetch(`${CONFIG.FHIR_BASE}/${resourceType}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/fhir+json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
+        body: JSON.stringify(resource)
+      });
+
+      return response;
+    }
+
+    // ========================================
+    // 輸入框即時驗證
+    // ========================================
+
+    // 數值範圍即時驗證
+    Object.entries({
+      mmse: { min: 0, max: 30 },
+      mas: { min: 0, max: 4 },
+      miUl: { min: 0, max: 99 },
+      tct: { min: 0, max: 100 },
+      reach: { min: 0, max: 5 },
+      handToMouth: { min: 0, max: 5 },
+      pinch: { min: 0, max: 42 },
+      nineHole: { min: 0, max: 999 },
+      boxBlock: { min: 0, max: 100 }
+    }).forEach(([field, range]) => {
+      document.getElementById(field).addEventListener('blur', function() {
+        const value = parseFloat(this.value);
+        if (!isNaN(value) && (value < range.min || value > range.max)) {
+          showError(field, `請輸入 ${range.min}-${range.max} 之間的數值`);
+        } else {
+          clearError(field);
+        }
+      });
+    });
+
+    // ========================================
+    // 頁面載入時檢查URL參數並顯示病人資訊
+    // ========================================
+    window.addEventListener('DOMContentLoaded', async function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const patientId = urlParams.get('patientId');
+
+      // 移除基本資料欄位的 required 屬性（統一隱藏，不再填寫）
+      document.getElementById('patientName').removeAttribute('required');
+      document.getElementById('nationalId').removeAttribute('required');
+      document.getElementById('healthCardId').removeAttribute('required');
+      document.getElementById('gender').removeAttribute('required');
+      document.getElementById('birthDate').removeAttribute('required');
+
+      if (!patientId) {
+        showAlert('error', '缺少病人 ID 參數，請從主頁進入');
+        submitBtn.disabled = true;
+        return;
+      }
+
+      // 驗證病人是否存在於資料庫
+      try {
+        const patient = await searchPatientById(patientId);
+        if (!patient) {
+          showAlert('error', '找不到病人資料，請確認病人 ID 是否正確');
+          submitBtn.disabled = true;
+        }
+      } catch (error) {
+        console.error('獲取病人資料失敗:', error);
+        showAlert('error', '載入病人資料失敗：' + error.message);
+        submitBtn.disabled = true;
+      }
+    });
+
+    // 輔助函數：根據National ID號或 FHIR ID 查詢病人
+    async function searchPatientById(idOrIdentifier) {
+      try {
+        const jwt = localStorage.getItem('jwt');
+        const accessToken = localStorage.getItem('access_token');
+        const token = accessToken || jwt;
+
+        // 判斷是National ID/Insurance Card No.還是 FHIR ID
+        const idCardPattern = /^[A-Z][0-9]{9}$/;  // National ID格式
+        const nhiCardPattern = /^[0-9]{10}$/;     // Insurance Card No.格式
+
+        let url;
+        if (idCardPattern.test(idOrIdentifier) || nhiCardPattern.test(idOrIdentifier)) {
+          // 使用 identifier 查詢（National ID號或Insurance Card No.）
+          url = `${CONFIG.FHIR_BASE}/Patient?identifier=${encodeURIComponent(idOrIdentifier)}`;
+        } else {
+          // 直接使用 FHIR ID 查詢
+          url = `${CONFIG.FHIR_BASE}/Patient/${encodeURIComponent(idOrIdentifier)}`;
+        }
+
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': token ? `Bearer ${token}` : ''
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('查詢失敗');
+        }
+
+        const data = await response.json();
+
+        // 如果是 identifier 查詢，返回第一筆結果
+        if (data.entry && data.entry.length > 0) {
+          return data.entry[0].resource;
+        }
+
+        // 如果是直接 ID 查詢，返回 resourceType 為 Patient 的資源
+        if (data.resourceType === 'Patient') {
+          return data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error('搜尋病人時發生錯誤:', error);
+        return null;
+      }
+    }
+
+    // ========================================
+    // 倒計時 Modal 控制函數
+    // ========================================
+    let countdownInterval = null;
+
+    function showCountdownModal(patientId) {
+      const modal = document.getElementById('countdownModal');
+      const countdownNumber = document.getElementById('countdownNumber');
+      const countdownText = document.getElementById('countdownText');
+
+      let seconds = 60;
+      countdownNumber.textContent = seconds;
+      countdownText.textContent = seconds;
+
+      modal.classList.add('show');
+
+      // 開始倒計時
+      countdownInterval = setInterval(() => {
+        seconds--;
+        countdownNumber.textContent = seconds;
+        countdownText.textContent = seconds;
+
+        if (seconds <= 0) {
+          clearInterval(countdownInterval);
+          // 60秒後跳轉回index.html並帶入病人ID
+          window.location.href = `index.html?patientId=${encodeURIComponent(patientId)}`;
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

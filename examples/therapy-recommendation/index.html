@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>上肢訓練任務推薦APP｜Healthcare App Template</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      /* 天青藍色系配色 */
+      --color-primary: #0891B2;
+      --color-primary-light: #06B6D4;
+      --color-primary-dark: #0E7490;
+      --color-accent: #22D3EE;
+      --color-accent-light: #67E8F9;
+      
+      /* 背景色系 */
+      --color-bg: #F0FDFA;
+      --color-bg-secondary: #ECFEFF;
+      --color-surface: #FFFFFF;
+      
+      /* 文字色系 */
+      --color-text: #1F2937;
+      --color-text-secondary: #6B7280;
+      --color-text-muted: #9CA3AF;
+      
+      /* 狀態色 */
+      --color-success: #10B981;
+      --color-danger: #EF4444;
+      --color-warning: #F59E0B;
+      
+      /* 陰影 */
+      --shadow-sm: 0 1px 2px 0 rgba(8, 145, 178, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(8, 145, 178, 0.1), 0 2px 4px -1px rgba(8, 145, 178, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(8, 145, 178, 0.1), 0 4px 6px -2px rgba(8, 145, 178, 0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(8, 145, 178, 0.1), 0 10px 10px -5px rgba(8, 145, 178, 0.04);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%);
+      color: var(--color-text);
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      margin-top: 0.25rem;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-display {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .admin-btn {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-right: 0.5rem;
+    }
+
+    .admin-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .logout-btn {
+      background: var(--color-danger);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #DC2626;
+      transform: translateY(-1px);
+    }
+
+    /* Container */
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 2rem auto;
+    }
+
+    /* 卡片動畫 */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--color-surface);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card.hidden {
+      display: none !important;
+    }
+
+    /* 輸入區域 */
+    .input-section {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      min-width: 250px;
+      padding: 1rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid #E5E7EB;
+      background: var(--color-bg);
+      color: var(--color-text);
+      transition: all 0.3s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      background: var(--color-surface);
+      box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    /* 按鈕 */
+    button {
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, var(--color-success) 0%, #059669 100%);
+    }
+
+    button.secondary:hover {
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* 區塊標題 */
+    .section-title {
+      margin-top: 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+      border-left: 5px solid var(--color-primary);
+      padding-left: 1rem;
+      margin-bottom: 1.5rem;
+      color: var(--color-text);
+    }
+
+    /* 表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      overflow-x: auto;
+      display: block;
+    }
+
+    thead, tbody {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    th {
+      background: var(--color-bg-secondary);
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 2px solid var(--color-primary);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #E5E7EB;
+      font-size: 0.95rem;
+    }
+
+    /* Protocol 選擇器 */
+    .protocol-selector {
+      display: flex;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+
+    .protocol-btn {
+      padding: 0.875rem 1.5rem;
+      border-radius: 12px;
+      background: #E5E7EB;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      border: 2px solid transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--color-text);
+    }
+
+    .protocol-btn:hover {
+      background: #D1D5DB;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .protocol-btn:active {
+      transform: scale(0.98);
+    }
+
+    .protocol-btn.active {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      border-color: var(--color-primary-dark);
+      font-weight: 600;
+      transform: scale(1.05);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Protocol 內容 */
+    .protocol-content {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: var(--color-bg);
+      border-radius: 12px;
+      border-left: 5px solid var(--color-primary);
+      transition: all 0.3s;
+    }
+
+    .protocol-content h3 {
+      margin-top: 0;
+      color: var(--color-primary);
+      border-bottom: 2px solid #E5E7EB;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .protocol-section {
+      margin: 1.5rem 0;
+      padding: 1.25rem;
+      background: var(--color-surface);
+      border-radius: 10px;
+      border-left: 4px solid var(--color-accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .protocol-section h4 {
+      margin-top: 0;
+      color: var(--color-primary);
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    .protocol-section ul {
+      padding-left: 1.5rem;
+    }
+
+    .protocol-section li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+
+    /* 載入指示器 */
+    .loading-indicator {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      background: var(--color-bg-secondary);
+      border-radius: 12px;
+      border: 2px dashed var(--color-accent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-indicator.active {
+      display: block;
+      animation: fadeIn 0.3s forwards;
+    }
+    
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .spinner {
+      border: 5px solid #E5E7EB;
+      border-top: 5px solid var(--color-primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 通知系統 */
+    .notification {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      z-index: 9999;
+      box-shadow: var(--shadow-xl);
+      min-width: 300px;
+      max-width: 500px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeCenter 0.25s ease-out;
+      font-weight: 500;
+    }
+
+    .notification.info { 
+      background: rgba(34, 211, 238, 0.15);
+      border: 2px solid var(--color-accent);
+      color: var(--color-primary-dark);
+    }
+    
+    .notification.success { 
+      background: rgba(16, 185, 129, 0.15);
+      border: 2px solid var(--color-success);
+      color: #065F46;
+    }
+    
+    .notification.error { 
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid var(--color-danger);
+      color: #991B1B;
+    }
+
+    @keyframes fadeCenter {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    /* 病人資訊 */
+    .patient-info {
+      padding: 1rem;
+      background: var(--color-bg);
+      border-radius: 10px;
+      border-left: 4px solid var(--color-accent);
+    }
+
+    /* 響應式設計 - 平板 */
+    @media (max-width: 768px) {
+      .header {
+        padding: 1rem;
+      }
+
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-title h1 {
+        font-size: 1.5rem;
+      }
+
+      .header-title p {
+        font-size: 0.85rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .container {
+        width: 95%;
+        margin: 1.5rem auto;
+      }
+
+      .card {
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .section-title {
+        font-size: 1.25rem;
+        padding-left: 0.75rem;
+      }
+
+      .input-section {
+        flex-direction: column;
+      }
+
+      input {
+        min-width: 100%;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      table {
+        font-size: 0.9rem;
+      }
+
+      th, td {
+        padding: 0.75rem 0.5rem;
+      }
+
+      .protocol-btn {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9rem;
+      }
+
+      .protocol-section {
+        padding: 1rem;
+      }
+    }
+
+    /* 響應式設計 - 手機 */
+    @media (max-width: 480px) {
+      body {
+        font-size: 14px;
+        padding-bottom: 30px;
+      }
+
+      .header {
+        padding: 0.875rem 0.75rem;
+      }
+
+      .header-title h1 {
+        font-size: 1.25rem;
+      }
+
+      .header-title p {
+        font-size: 0.8rem;
+      }
+
+      .user-display {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .logout-btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .container {
+        width: 95%;
+      }
+
+      .card {
+        padding: 1rem;
+        border-radius: 12px;
+      }
+
+      .section-title {
+        font-size: 1.1rem;
+        border-left-width: 4px;
+        padding-left: 0.625rem;
+        margin-bottom: 1rem;
+      }
+
+      input {
+        padding: 0.875rem;
+        font-size: 0.95rem;
+      }
+
+      button {
+        padding: 0.875rem 1.25rem;
+        font-size: 0.95rem;
+      }
+
+      table {
+        font-size: 0.85rem;
+      }
+
+      th, td {
+        padding: 0.625rem 0.375rem;
+      }
+
+      .protocol-btn {
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+      }
+
+      .protocol-content {
+        padding: 1rem;
+      }
+
+      .protocol-section {
+        padding: 0.875rem;
+        margin: 1rem 0;
+      }
+
+      .protocol-section h4 {
+        font-size: 1rem;
+      }
+
+      .loading-indicator {
+        padding: 1.5rem;
+      }
+
+      .notification {
+        min-width: 280px;
+        padding: 0.875rem 1.25rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* 響應式設計 - 小手機 */
+    @media (max-width: 360px) {
+      .header-title h1 {
+        font-size: 1.1rem;
+      }
+
+      .card {
+        padding: 0.875rem;
+      }
+
+      .section-title {
+        font-size: 1rem;
+      }
+
+      .protocol-btn {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.8125rem;
+      }
+
+      th, td {
+        padding: 0.5rem 0.25rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* 橫向模式優化 */
+    @media (max-height: 600px) and (orientation: landscape) {
+      .header {
+        padding: 0.75rem;
+        position: relative;
+      }
+
+      .header-title h1 {
+        font-size: 1.25rem;
+      }
+
+      .card {
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .section-title {
+        margin-bottom: 0.75rem;
+      }
+    }
+
+    /* Modal 樣式 */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.3s;
+    }
+
+    .modal.show {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--shadow-xl);
+      max-width: 800px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideIn 0.3s;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 2rem;
+    }
+
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 2px solid var(--color-bg-secondary);
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* 歷史紀錄表格樣式 */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .history-table thead {
+      background: var(--color-bg-secondary);
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 0.875rem;
+      text-align: left;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .history-table th {
+      font-weight: 600;
+      color: var(--color-text);
+      font-size: 0.95rem;
+    }
+
+    .history-table tbody tr {
+      transition: all 0.3s;
+    }
+
+    .history-table tbody tr:hover {
+      background: var(--color-bg);
+    }
+
+    .history-table .action-btn {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      font-size: 0.9rem;
+    }
+
+    .history-table .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .score-badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .no-history {
+      text-align: center;
+      padding: 3rem;
+      color: var(--color-text-muted);
+    }
+
+    .no-history-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* 比較功能樣式 */
+    .compare-controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .compare-btn {
+      background: var(--color-warning);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-md);
+    }
+
+    .compare-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .compare-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .compare-mode-indicator {
+      padding: 0.5rem 1rem;
+      background: #FFF7ED;
+      border: 2px solid var(--color-warning);
+      border-radius: 8px;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    .compare-section {
+      margin-top: 2rem;
+      padding: 2rem;
+      background: white;
+      border-radius: 12px;
+      border: 2px solid var(--color-primary);
+      display: none;
+    }
+
+    .compare-section.show {
+      display: block;
+    }
+
+    .compare-header {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .compare-card {
+      background: var(--color-bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+    }
+
+    .compare-card h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .compare-table td {
+      padding: 0.5rem;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .compare-table td:first-child {
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .compare-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 400px;
+      margin: 2rem auto;
+      max-width: 600px;
+    }
+
+    .difference-summary {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: var(--color-bg-secondary);
+      border-radius: 8px;
+      border-left: 4px solid var(--color-primary);
+    }
+
+    .difference-summary h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+    }
+
+    .difference-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .difference-item:last-child {
+      border-bottom: none;
+    }
+
+    .difference-value {
+      font-weight: 600;
+    }
+
+    .difference-value.positive {
+      color: var(--color-success);
+    }
+
+    .difference-value.negative {
+      color: var(--color-danger);
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-container {
+        height: 300px;
+      }
+    }
+  </style>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-container">
+      <div class="header-title">
+        <h1>上肢訓練任務推薦APP</h1>
+        <p>Healthcare App Template</p>
+      </div>
+      <div class="header-actions">
+        <span class="user-display" id="userDisplay"></span>
+        <button id="adminBtn" onclick="goToAdmin()" class="admin-btn" style="display: none;">⚙️ 管理後台</button>
+        <button onclick="logout()" class="logout-btn">登出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 載入指示器 -->
+    <div class="loading-indicator" id="loadingIndicator">
+      <div class="spinner"></div>
+      <p>正在查詢病人資料...</p>
+    </div>
+
+    <!-- 查詢卡片 -->
+    <div class="card" id="searchCard">
+      <div class="section-title">查詢病人</div>
+      <p style="color: var(--color-text-secondary); margin-bottom: 1rem;">
+        請輸入病人的National ID No.或Insurance Card No.
+      </p>
+      <div class="input-section">
+        <input type="text" id="idn" placeholder="請輸入National ID/Insurance Card No." />
+        <button onclick="onSearch()">開始查詢</button>
+      </div>
+
+      <!-- 找不到病人時的提示 -->
+      <div id="noPatientFound" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: #FFF7ED; border: 2px dashed var(--color-warning); border-radius: 8px;">
+        <div style="text-align: center; color: var(--color-text);">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍</div>
+          <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;">找不到該病人的紀錄</div>
+          <div style="color: var(--color-text-secondary); margin-bottom: 1rem; font-size: 0.95rem;">
+            系統中沒有此National ID/Insurance Card No.的資料，請確認輸入是否正確
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 病人資訊卡片 -->
+    <div class="card hidden" id="patientCard">
+      <div class="section-title">病人資訊</div>
+      <div class="patient-info" id="patientInfo"></div>
+    </div>
+
+    <!-- 評估指標卡片 -->
+    <div class="card hidden" id="indicatorCard">
+      <div id="assessmentSummary" style="display:none;"></div>  
+      <div class="section-title">評估指標一覽</div>
+      <table>
+        <thead>
+          <tr>
+            <th>指標</th>
+            <th>數值</th>
+            <th>狀態</th>
+          </tr>
+        </thead>
+        <tbody id="indicatorTable"></tbody>
+      </table>
+    </div>
+
+    <!-- 訓練方案卡片 -->
+    <div class="card hidden" id="protocolCard">
+      <div class="section-title">建議訓練方案</div>
+      <div id="recommendText" style="margin-bottom:10px; font-size:1.1rem; font-weight: 500;"></div>
+      <div id="recommendWhy" style="margin-bottom:15px; color: var(--color-text-secondary);"></div>
+      <div id="recommendResult" style="font-size: 1.1rem; margin-bottom: 15px; font-weight: 600;"></div>
+      <div id="protocolSelector" class="protocol-selector"></div>
+      <div id="protocolContent" class="protocol-content">
+        <p style="text-align: center; color: var(--color-text-muted); padding: 2.5rem;">
+          請選擇上方的訓練方案以查看詳細內容
+        </p>
+      </div>
+    </div>
+
+    <!-- 歷史紀錄卡片 -->
+    <div class="card hidden" id="historyCard">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div class="section-title" style="margin-bottom: 0;">歷史評估紀錄</div>
+        <button onclick="addNewAssessment()" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-sm); font-size: 0.9rem;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.transform=''; this.style.boxShadow='var(--shadow-sm)'">
+          ➕ 新增檢查紀錄
+        </button>
+      </div>
+      <p style="color: var(--color-text-secondary); margin-bottom: 1rem;">
+        查看該病人過往的評估紀錄與推薦方案
+      </p>
+      <div id="historyContent">
+        <!-- 歷史紀錄將動態生成 -->
+      </div>
+    </div>
+
+    <!-- 繼續作業卡片 -->
+    <div class="card hidden" id="nextPatientCard">
+      <div class="section-title">繼續作業</div>
+      <div style="text-align: center; padding: 1rem;">
+        <p style="margin-bottom: 1.5rem; color: var(--color-text-secondary);">
+          已完成此病人的評估分析，是否繼續處理下一位病人？
+        </p>
+        <button class="secondary" onclick="searchNextPatient()">查詢下一位病人</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 視窗：顯示歷史紀錄詳情 -->
+  <div id="recordDetailModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">評估紀錄詳情</h2>
+        <button class="modal-close" onclick="closeRecordModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- 動態內容 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeRecordModal()">關閉</button>
+        <button class="btn btn-primary" onclick="downloadRecordText()">📥 下載報告</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="CONFIG-V1.js"></script>
+  <script src="rehab-V1.js"></script>
+
+  <script>
+    // 初始化函數
+    function initialize() {
+      checkAuth();
+      setupEventListeners();
+      showCard('searchCard', true);
+
+      // 檢查 URL 參數，如果有 patientId 則自動查詢
+      const urlParams = new URLSearchParams(window.location.search);
+      const patientId = urlParams.get('patientId');
+      if (patientId) {
+        // 自動填入搜尋框並執行查詢
+        document.getElementById('idn').value = patientId;
+        // 延遲執行查詢，確保頁面完全載入
+        setTimeout(() => {
+          onSearch();
+        }, 300);
+      }
+    }
+
+    // 檢查認證狀態
+    function checkAuth() {
+      const jwt = localStorage.getItem("jwt");
+      const oauth = localStorage.getItem("access_token");
+      const username = localStorage.getItem("username");
+      
+      if (!jwt && !oauth) {
+        showNotification("請先登入系統", "error");
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1500);
+        return false;
+      }
+      
+      const userDisplay = document.getElementById("userDisplay");
+      if (userDisplay) {
+        userDisplay.textContent = `👤 ${username || '用戶'}`;
+      }
+
+      // 檢查是否為 admin 用戶，顯示管理後台按鈕
+      const adminBtn = document.getElementById("adminBtn");
+      if (adminBtn && username === 'admin') {
+        adminBtn.style.display = 'inline-block';
+      }
+
+      return true;
+    }
+
+    // 跳轉到管理後台
+    function goToAdmin() {
+      window.location.href = "admin.html";
+    }
+
+    // 登出函數
+    function logout() {
+      if (confirm("確認要登出嗎？")) {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = "login.html";
+      }
+    }
+
+    // 設定事件監聽器
+    function setupEventListeners() {
+      document.getElementById("idn").addEventListener("keydown", e => {
+        if (e.key === "Enter") onSearch();
+      });
+    }
+
+    // 顯示/隱藏卡片
+    function showCard(cardId, show = true) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        if (show) {
+          card.classList.remove("hidden");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              card.classList.add("active");
+            });
+          });
+        } else {
+          card.classList.remove("active");
+          card.classList.add("hidden");
+        }
+      }
+    }
+
+    // 重置顯示
+    function resetDisplay() {
+      const cards = ["patientCard", "indicatorCard", "protocolCard", "historyCard", "nextPatientCard"];
+      cards.forEach(cardId => showCard(cardId, false));
+
+      document.getElementById("patientInfo").innerHTML = "";
+      document.getElementById("recommendResult").innerHTML = "";
+      document.getElementById("protocolSelector").innerHTML = "";
+      document.getElementById("protocolContent").innerHTML = "";
+
+      const loading = document.getElementById("loadingIndicator");
+      loading.classList.remove("active");
+      loading.style.display = "none";
+
+      document.getElementById("protocolSelector").classList.remove("visible");
+
+      // 隱藏「找不到病人」提示
+      document.getElementById("noPatientFound").style.display = "none";
+      
+      const notification = document.querySelector(".notification");
+      if (notification) notification.remove();
+      
+      document.getElementById("idn").focus();
+    }
+
+    // 延遲函式
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // 查詢患者
+    async function onSearch() {
+      const idn = document.getElementById("idn").value.trim();
+
+      if (!idn) {
+        showNotification("請輸入病人National ID/Insurance Card No.", "error");
+        return;
+      }
+
+      // 儲存當前查詢的National ID號（供資料不足時跳轉使用）
+      currentPatientIDN = idn;
+
+      resetDisplay();
+      
+      const loadingIndicator = document.getElementById("loadingIndicator");
+      loadingIndicator.style.display = "block";
+      requestAnimationFrame(() => loadingIndicator.classList.add("active"));
+      
+      try {
+        const patient = await searchPatient(idn);
+        if (!patient) {
+          loadingIndicator.classList.remove("active");
+          setTimeout(() => loadingIndicator.style.display = "none", 300);
+          // 顯示「找不到病人」提示
+          document.getElementById("noPatientFound").style.display = "block";
+          return;
+        }
+
+        // 隱藏「找不到病人」提示（如果之前顯示過）
+        document.getElementById("noPatientFound").style.display = "none";
+
+        // 儲存病人資料（供PDF下載使用）
+        currentPatientData = {
+          id: patient.id,
+          name: patient.name?.[0]?.text || patient.name?.[0]?.family || "病人",
+          gender: patient.gender || "未知",
+          birthDate: patient.birthDate || ""
+        };
+
+        const observations = await loadObservations(patient.id);
+
+        loadingIndicator.classList.remove("active");
+        setTimeout(() => loadingIndicator.style.display = "none", 300);
+
+        showCard("patientCard", true);
+        await delay(200);
+
+        // 評估指標一覽卡片已隱藏，僅在查看歷史紀錄時顯示
+        // showCard("indicatorCard", true);
+
+        if (observations) {
+          makeRecommendation();
+
+          await delay(200);
+          // 建議訓練方案卡片已隱藏，僅在查看歷史紀錄時顯示
+          // showCard("protocolCard", true);
+
+          // 載入並顯示歷史紀錄
+          await processHistoryRecords(patient.id);
+          displayHistoryRecords();
+
+          await delay(200);
+          showCard("historyCard", true);
+
+          await delay(200);
+          showCard("nextPatientCard", true);
+        }
+        
+      } catch (error) {
+        console.error("查詢過程錯誤:", error);
+        showNotification("查詢過程中發生錯誤", "error");
+        loadingIndicator.classList.remove("active");
+        setTimeout(() => loadingIndicator.style.display = "none", 300);
+      }
+    }
+
+    // 顯示訓練方案
+    function displayRecommendations(recommendations) {
+      if (!recommendations || recommendations.length === 0) {
+        document.getElementById("recommendResult").innerHTML = 
+          '<span style="color: var(--color-text-muted);">目前無符合條件的訓練方案</span>';
+        document.getElementById("protocolSelector").innerHTML = "";
+        document.getElementById("protocolContent").innerHTML = 
+          '<div style="text-align: center; padding: 2.5rem; color: var(--color-text-muted);">無符合條件的訓練方案</div>';
+      } else if (recommendations.length === 1) {
+        const protocol = recommendations[0];
+        document.getElementById("recommendResult").innerHTML = 
+          `<span style="color: var(--color-success); font-weight: bold;">建議方案: Protocol ${protocol.protocol}</span>`;
+        
+        const protocolSelector = document.getElementById("protocolSelector");
+        protocolSelector.innerHTML = `
+          <div class="protocol-btn active" data-protocol="${protocol.protocol}" onclick="selectProtocol('${protocol.protocol}', ${JSON.stringify(protocol.extra)})">
+            Protocol ${protocol.protocol}
+          </div>
+        `;
+        protocolSelector.classList.add("visible");
+        showProtocolContent(protocol.protocol, protocol.extra);
+      } else {
+        document.getElementById("recommendResult").innerHTML = 
+          `<span style="color: var(--color-primary); font-weight: bold;">找到 ${recommendations.length} 個符合的訓練方案</span>`;
+        
+        const protocolSelector = document.getElementById("protocolSelector");
+        protocolSelector.innerHTML = recommendations.map(rec => `
+          <div class="protocol-btn" data-protocol="${rec.protocol}" onclick="selectProtocol('${rec.protocol}', ${JSON.stringify(rec.extra)})">
+            Protocol ${rec.protocol}
+          </div>
+        `).join('');
+        protocolSelector.classList.add("visible");
+        
+        if (recommendations.length > 0) {
+          const firstProtocol = recommendations[0];
+          document.querySelector(`.protocol-btn[data-protocol="${firstProtocol.protocol}"]`).classList.add("active");
+          showProtocolContent(firstProtocol.protocol, firstProtocol.extra);
+        }
+      }
+    }
+
+    // 選擇 Protocol
+    function selectProtocol(protocol, extra) {
+      document.querySelectorAll('.protocol-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const target = event.target.classList.contains('protocol-btn') ? event.target : event.target.closest('.protocol-btn');
+      if(target) target.classList.add('active');
+      
+      showProtocolContent(protocol, extra);
+    }
+
+    // 查詢下一位病人
+    function searchNextPatient() {
+      resetDisplay();
+      document.getElementById("idn").value = "";
+      showNotification("已重置查詢，請輸入下一位病人的ID", "info");
+
+      const searchCard = document.getElementById("searchCard");
+      searchCard.classList.remove("active");
+      setTimeout(() => searchCard.classList.add("active"), 50);
+    }
+
+    // ========================================
+    // 歷史紀錄功能
+    // ========================================
+
+    // 全域變數：儲存所有歷史紀錄
+    let allHistoryRecords = [];
+    let currentPatientData = null;
+    let currentPatientIDN = null; // 儲存當前查詢的National ID/Insurance Card No.
+
+    // 將 Observations 按時間分組
+    async function processHistoryRecords(patientId) {
+      try {
+        const url = `${CONFIG.FHIR_BASE}/Observation?patient=${encodeURIComponent(patientId)}&_count=1000`;
+        const jwt = localStorage.getItem('jwt');
+        const accessToken = localStorage.getItem('access_token');
+        const token = accessToken || jwt;
+
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': token ? `Bearer ${token}` : ''
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('載入歷史紀錄失敗');
+        }
+
+        const data = await response.json();
+        const entries = data.entry || [];
+
+        // 按 effectiveDateTime 分組
+        const groupedByDate = {};
+
+        // INDICATORS 定義（與 rehab-V1.js 保持一致）
+        const INDICATORS = [
+          { key: "MMSE", labels: ["MMSE", "Mini-Mental", "MSE"] },
+          { key: "MAS", labels: ["MAS", "Muscle Tone", "Modified Ashworth"] },
+          { key: "MI_UL", labels: ["Motricity Index – UL", "Motricity Index-UL", "MI-UL", "MI_UL"] },
+          { key: "TCT", labels: ["TCT", "Trunk Control Test"] },
+          { key: "Reach", labels: ["Reach"] },
+          { key: "HandToMouth", labels: ["Hand-to-Mouth", "Hand to Mouth", "HandToMouth"] },
+          { key: "Pinch", labels: ["Pinch"] },
+          { key: "NineHole", labels: ["Nine Hole Peg Test", "Nine-hole", "9-hole", "NineHole"] },
+          { key: "BoxBlock", labels: ["Box & Block", "Box and Block", "BoxBlock"] }
+        ];
+
+        entries.forEach(entry => {
+          const obs = entry.resource;
+          const dateTime = obs.effectiveDateTime || obs.issued || new Date().toISOString();
+
+          // 使用完整的時間戳分組（精確到分鐘），同一次評估的所有 Observation 會有相近的時間
+          const dateKey = dateTime.substring(0, 16); // 取到分鐘：2025-12-31T10:30
+          const name = obs.code?.text || obs.code?.coding?.[0]?.display || "";
+          const value = obs.valueQuantity?.value ?? obs.valueString ?? null;
+
+          if (!groupedByDate[dateKey]) {
+            groupedByDate[dateKey] = {
+              date: dateTime,
+              dateKey: dateKey,
+              observations: {},
+              observationIds: [] // 保存所有 Observation 的 ID，用於刪除
+            };
+          }
+
+          // 保存 Observation ID
+          if (obs.id) {
+            groupedByDate[dateKey].observationIds.push(obs.id);
+          }
+
+          // 使用 INDICATORS 匹配並標準化 key
+          if (name && value !== null) {
+            let standardKey = name; // 預設使用原始名稱
+
+            // 嘗試匹配到標準 key
+            for (const ind of INDICATORS) {
+              const hit = ind.labels.some(label =>
+                name.toLowerCase().includes(label.toLowerCase())
+              );
+              if (hit) {
+                standardKey = ind.key;
+                break;
+              }
+            }
+
+            groupedByDate[dateKey].observations[standardKey] = value;
+          }
+        });
+
+        // 轉換為陣列並排序（最新的在前）
+        allHistoryRecords = Object.values(groupedByDate).sort((a, b) =>
+          new Date(b.date) - new Date(a.date)
+        );
+
+        console.log('歷史紀錄已載入:', allHistoryRecords);
+        return allHistoryRecords;
+
+      } catch (error) {
+        console.error('處理歷史紀錄失敗:', error);
+        return [];
+      }
+    }
+
+    // 顯示歷史紀錄列表
+    function displayHistoryRecords() {
+      const container = document.getElementById('historyContent');
+
+      if (allHistoryRecords.length === 0) {
+        container.innerHTML = `
+          <div class="no-history">
+            <div class="no-history-icon">📋</div>
+            <div style="font-weight: 600; margin-bottom: 0.5rem;">暫無歷史紀錄</div>
+            <div>目前沒有該病人的過往評估紀錄</div>
+          </div>
+        `;
+        return;
+      }
+
+      // 比較控制按鈕
+      let controlsHTML = `
+        <div class="compare-controls">
+          <button class="compare-btn" id="toggleCompareBtn" onclick="toggleCompareMode()">
+            📊 切換比較模式
+          </button>
+          <button class="compare-btn" id="startCompareBtn" onclick="startComparison()" disabled style="display: none;">
+            ▶️ 開始比較
+          </button>
+          <div id="compareModeIndicator" style="display: none;" class="compare-mode-indicator">
+            已選擇 <span id="selectedCount">0</span> / 2 筆紀錄
+          </div>
+        </div>
+      `;
+
+      let tableHTML = controlsHTML + `
+        <table class="history-table" id="historyTable">
+          <thead>
+            <tr>
+              <th id="checkboxHeader" style="display: none; width: 50px;">
+                <input type="checkbox" disabled style="cursor: not-allowed;">
+              </th>
+              <th>紀錄編號</th>
+              <th>評估日期</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      allHistoryRecords.forEach((record, index) => {
+        const recordName = `第 ${allHistoryRecords.length - index} 次評估`;
+        const formattedDate = new Date(record.date).toLocaleDateString('zh-TW', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        tableHTML += `
+          <tr>
+            <td class="compare-checkbox-cell" style="display: none;">
+              <input type="checkbox" class="compare-checkbox" data-index="${index}" onchange="updateCompareSelection()">
+            </td>
+            <td style="font-weight: 600;">${recordName}</td>
+            <td>${formattedDate}</td>
+            <td>
+              <button class="action-btn" onclick="showRecordDetail(${index})">
+                查看詳情
+              </button>
+              <button class="delete-btn" onclick="deleteRecord(${index})" style="margin-left: 0.5rem; background: #EF4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s;" onmouseover="this.style.background='#DC2626'" onmouseout="this.style.background='#EF4444'">
+                🗑️ 刪除
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tableHTML += `
+          </tbody>
+        </table>
+
+        <!-- 比較結果區塊 -->
+        <div id="compareSection" class="compare-section">
+          <!-- 動態生成的比較內容 -->
+        </div>
+      `;
+
+      container.innerHTML = tableHTML;
+    }
+
+    // 顯示紀錄詳情 Modal
+    function showRecordDetail(recordIndex) {
+      const record = allHistoryRecords[recordIndex];
+      if (!record) return;
+
+      const recordName = `第 ${allHistoryRecords.length - recordIndex} 次評估`;
+      const formattedDate = new Date(record.date).toLocaleDateString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      // 設置 Modal 標題
+      document.getElementById('modalTitle').textContent = recordName;
+
+      // 構建評估指標表格
+      let bodyHTML = `
+        <div style="margin-bottom: 1.5rem;">
+          <div style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">評估時間</div>
+          <div style="font-weight: 600; font-size: 1.1rem;">${formattedDate}</div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="color: var(--color-primary); margin-bottom: 1rem;">評估指標</h3>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background: var(--color-bg-secondary);">
+              <tr>
+                <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid #E5E7EB;">指標</th>
+                <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid #E5E7EB;">數值</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      const indicators = [
+        { key: 'MMSE', name: 'MMSE（簡易智能測驗）' },
+        { key: 'MAS', name: 'MAS（肌肉痙攣評估）' },
+        { key: 'MI_UL', name: 'MI_UL（上肢運動指數）' },
+        { key: 'TCT', name: 'TCT（軀幹控制測試）' },
+        { key: 'Reach', name: 'Reach（伸展能力）' },
+        { key: 'HandToMouth', name: 'HandToMouth（手到口能力）' },
+        { key: 'Pinch', name: 'Pinch（捏握能力）' },
+        { key: 'NineHole', name: 'NineHole（九孔測試）' },
+        { key: 'BoxBlock', name: 'BoxBlock（盒箱測試）' }
+      ];
+
+      indicators.forEach(ind => {
+        const value = record.observations[ind.key] ?? '未測量';
+        bodyHTML += `
+          <tr style="border-bottom: 1px solid #E5E7EB;">
+            <td style="padding: 0.75rem; font-weight: 500;">${ind.name}</td>
+            <td style="padding: 0.75rem; font-weight: 600; color: var(--color-primary);">${value}</td>
+          </tr>
+        `;
+      });
+
+      bodyHTML += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 計算推薦方案
+      const assessmentValues = {
+        MMSE: record.observations['MMSE'] ?? null,
+        MAS: record.observations['MAS'] ?? null,
+        MI_UL: record.observations['MI_UL'] ?? null,
+        TCT: record.observations['TCT'] ?? null,
+        Reach: record.observations['Reach'] ?? null,
+        HandToMouth: record.observations['HandToMouth'] ?? null,
+        Pinch: record.observations['Pinch'] ?? null,
+        NineHole: record.observations['NineHole'] ?? null,
+        BoxBlock: record.observations['BoxBlock'] ?? null
+      };
+
+      console.log('Modal 評估數值:', assessmentValues);
+
+      // 暫存當前值並計算推薦
+      const oldValues = { ...currentValues };
+      currentValues = assessmentValues;
+      const recommendations = makeRecommendation(true); // true = 只返回結果，不顯示UI
+      currentValues = oldValues;
+
+      console.log('Modal 推薦方案:', recommendations);
+
+      // 顯示推薦方案
+      if (recommendations && recommendations.length > 0) {
+        bodyHTML += `
+          <div style="margin-top: 1.5rem;">
+            <h3 style="color: var(--color-primary); margin-bottom: 1rem;">建議訓練方案</h3>
+        `;
+
+        recommendations.forEach(rec => {
+          // 處理特殊情況：INSUFFICIENT_DATA 和 NOT_ELIGIBLE
+          if (rec.protocol === 'INSUFFICIENT_DATA') {
+            bodyHTML += `
+              <div style="background: #FEF3C7; padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #F59E0B;">
+                <div style="font-weight: 700; font-size: 1.1rem; color: #D97706; margin-bottom: 0.5rem;">
+                  📋 資料不足
+                </div>
+                <div style="color: #92400E;">
+                  ${rec.reason || '缺少必要評估量表，無法進行臨床判斷。建議補充 MMSE、MAS、MI_UL、TCT 等基本評估指標。'}
+                </div>
+              </div>
+            `;
+          } else if (rec.protocol === 'NOT_ELIGIBLE') {
+            bodyHTML += `
+              <div style="background: #DBEAFE; padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #3B82F6;">
+                <div style="font-weight: 700; font-size: 1.1rem; color: #1E40AF; margin-bottom: 0.5rem;">
+                  ✅ 不需要使用上肢訓練評估系統
+                </div>
+                <div style="color: #1E3A8A;">
+                  ${rec.reason || '根據評估結果，患者目前不需要使用上肢訓練評估系統。'}
+                </div>
+              </div>
+            `;
+          } else {
+            // 正常的 Protocol A-F
+            const protocolData = window.protocolsData?.[rec.protocol];
+            if (protocolData) {
+              bodyHTML += `
+                <div style="background: var(--color-bg); padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid var(--color-primary);">
+                  <div style="font-weight: 700; font-size: 1.1rem; color: var(--color-primary); margin-bottom: 0.5rem;">
+                    Protocol ${rec.protocol}
+                  </div>
+                  <div style="color: var(--color-text-secondary); margin-bottom: 0.75rem;">
+                    ${protocolData.description || ''}
+                  </div>
+                  <div style="font-weight: 600; margin-bottom: 0.5rem;">訓練內容：</div>
+                  <ul style="margin-left: 1.5rem; color: var(--color-text-secondary);">
+              `;
+
+              (protocolData.content || []).forEach(item => {
+                bodyHTML += `<li style="margin-bottom: 0.25rem;">${item}</li>`;
+              });
+
+              bodyHTML += `
+                  </ul>
+                </div>
+              `;
+            }
+          }
+        });
+
+        bodyHTML += `</div>`;
+      }
+
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+
+      // 儲存當前查看的紀錄（供PDF下載使用）
+      currentViewingRecord = { ...record, recordName, formattedDate, recommendations };
+
+      // 顯示 Modal
+      const modal = document.getElementById('recordDetailModal');
+      modal.classList.add('show');
+    }
+
+    // 關閉 Modal
+    function closeRecordModal() {
+      const modal = document.getElementById('recordDetailModal');
+      modal.classList.remove('show');
+    }
+
+    // 點擊 Modal 外部關閉
+    window.addEventListener('click', function(event) {
+      const modal = document.getElementById('recordDetailModal');
+      if (event.target === modal) {
+        closeRecordModal();
+      }
+    });
+
+    // 刪除評估記錄
+    async function deleteRecord(index) {
+      if (!allHistoryRecords || !allHistoryRecords[index]) {
+        showNotification('找不到該筆記錄', 'error');
+        return;
+      }
+
+      const record = allHistoryRecords[index];
+      const recordName = `第 ${allHistoryRecords.length - index} 次評估`;
+      const formattedDate = new Date(record.date).toLocaleDateString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      // 顯示確認對話框
+      const confirmed = confirm(
+        `確定要刪除以下記錄嗎？\n\n` +
+        `${recordName}\n` +
+        `評估時間：${formattedDate}\n` +
+        `包含 ${record.observationIds ? record.observationIds.length : 0} 個評估指標\n\n` +
+        `此操作無法復原！`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      try {
+        const jwt = localStorage.getItem('jwt');
+        const accessToken = localStorage.getItem('access_token');
+        const token = accessToken || jwt;
+
+        // 批量刪除所有 Observation
+        const deletePromises = (record.observationIds || []).map(async (obsId) => {
+          const response = await fetch(`${CONFIG.FHIR_BASE}/Observation/${obsId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': token ? `Bearer ${token}` : ''
+            }
+          });
+
+          if (!response.ok && response.status !== 404) {
+            throw new Error(`刪除 Observation ${obsId} 失敗: ${response.status}`);
+          }
+
+          return obsId;
+        });
+
+        await Promise.all(deletePromises);
+
+        // 保存當前病人的識別資訊（身份證或Insurance Card No.）
+        const nationalIdObj = currentPatientData?.identifier?.find(id => id.system === 'http://www.example-civil-registry.org/');
+        const healthCardIdObj = currentPatientData?.identifier?.find(id => id.system === 'http://www.example-health-agency.org/');
+        const patientIdentifier = nationalIdObj?.value || healthCardIdObj?.value || currentPatientIDN || '';
+
+        // 500ms 後刷新頁面並帶入病人識別資訊
+        setTimeout(() => {
+          window.location.href = `index.html?patientId=${encodeURIComponent(patientIdentifier)}`;
+        }, 500);
+
+      } catch (error) {
+        console.error('刪除記錄失敗:', error);
+        showNotification('刪除記錄失敗：' + error.message, 'error');
+      }
+    }
+
+    // 當前查看的紀錄（供文字檔下載使用）
+    let currentViewingRecord = null;
+
+    // 新增檢查紀錄
+    function addNewAssessment() {
+      if (!currentPatientData) {
+        showNotification('請先查詢病人資料', 'error');
+        return;
+      }
+
+      // 跳轉到評估指標填寫頁面
+      const patientIDN = currentPatientIDN || currentPatientData.id;
+      window.location.href = `patient-register.html?patientId=${encodeURIComponent(patientIDN)}`;
+    }
+
+    // 下載文字報告
+    function downloadRecordText() {
+      if (!currentViewingRecord) {
+        showNotification('無法下載報告', 'error');
+        return;
+      }
+
+      try {
+        let textContent = '';
+
+        // 標題
+        textContent += '═══════════════════════════════════════════\n';
+        textContent += '     上肢復健訓練評估報告\n';
+        textContent += '     Healthcare App Template\n';
+        textContent += '═══════════════════════════════════════════\n\n';
+
+        // 病人資訊
+        textContent += `病人姓名：${currentPatientData?.name || '未提供'}\n`;
+        textContent += `評估紀錄：${currentViewingRecord.recordName}\n`;
+        textContent += `評估時間：${currentViewingRecord.formattedDate}\n\n`;
+
+        textContent += '───────────────────────────────────────────\n';
+        textContent += '  評估指標\n';
+        textContent += '───────────────────────────────────────────\n\n';
+
+        // 評估指標
+        const indicators = [
+          { key: 'MMSE', name: 'MMSE（簡易智能測驗）' },
+          { key: 'MAS', name: 'MAS（肌肉痙攣評估）' },
+          { key: 'MI_UL', name: 'MI_UL（上肢運動指數）' },
+          { key: 'TCT', name: 'TCT（軀幹控制測試）' },
+          { key: 'Reach', name: 'Reach（伸展能力）' },
+          { key: 'HandToMouth', name: 'HandToMouth（手到口能力）' },
+          { key: 'Pinch', name: 'Pinch（捏握能力）' },
+          { key: 'NineHole', name: 'NineHole（九孔測試）' },
+          { key: 'BoxBlock', name: 'BoxBlock（盒箱測試）' }
+        ];
+
+        indicators.forEach(ind => {
+          const value = currentViewingRecord.observations[ind.key] ?? '未測量';
+          textContent += `  ${ind.name.padEnd(30, ' ')}：${value}\n`;
+        });
+
+        // 推薦方案
+        if (currentViewingRecord.recommendations && currentViewingRecord.recommendations.length > 0) {
+          textContent += '\n───────────────────────────────────────────\n';
+          textContent += '  建議訓練方案\n';
+          textContent += '───────────────────────────────────────────\n\n';
+
+          currentViewingRecord.recommendations.forEach(rec => {
+            // 處理特殊情況
+            if (rec.protocol === 'INSUFFICIENT_DATA') {
+              textContent += `【資料不足】\n\n`;
+              textContent += `${rec.reason || '缺少必要評估量表，無法進行臨床判斷。建議補充 MMSE、MAS、MI_UL、TCT 等基本評估指標。'}\n\n`;
+            } else if (rec.protocol === 'NOT_ELIGIBLE') {
+              textContent += `【不需要使用上肢訓練評估系統】\n\n`;
+              textContent += `${rec.reason || '根據評估結果，患者目前不需要使用上肢訓練評估系統。'}\n\n`;
+            } else {
+              // 正常的 Protocol A-F
+              textContent += `【Protocol ${rec.protocol}】\n\n`;
+
+              const protocolData = window.protocolsData?.[rec.protocol];
+              if (protocolData) {
+                if (protocolData.description) {
+                  textContent += `方案說明：${protocolData.description}\n\n`;
+                }
+
+                if (protocolData.content && protocolData.content.length > 0) {
+                  textContent += '訓練內容：\n';
+                  protocolData.content.forEach((item, index) => {
+                    textContent += `  ${index + 1}. ${item}\n`;
+                  });
+                  textContent += '\n';
+                }
+              }
+            }
+          });
+        }
+
+        textContent += '═══════════════════════════════════════════\n';
+        textContent += `報告生成時間：${new Date().toLocaleString('zh-TW')}\n`;
+        textContent += '═══════════════════════════════════════════\n';
+
+        // 創建 Blob 並下載
+        const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        const fileName = `${currentPatientData?.name || '病人'}_${currentViewingRecord.recordName}_${currentViewingRecord.dateKey}.txt`;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showNotification('報告下載成功', 'success');
+
+      } catch (error) {
+        console.error('報告生成失敗:', error);
+        showNotification('報告下載失敗：' + error.message, 'error');
+      }
+    }
+
+    // ========================================
+    // 比較功能
+    // ========================================
+
+    let isCompareMode = false;
+    let selectedRecords = [];
+    let comparisonChart = null;
+
+    // 切換比較模式
+    function toggleCompareMode() {
+      isCompareMode = !isCompareMode;
+
+      const checkboxHeader = document.getElementById('checkboxHeader');
+      const checkboxCells = document.querySelectorAll('.compare-checkbox-cell');
+      const startCompareBtn = document.getElementById('startCompareBtn');
+      const modeIndicator = document.getElementById('compareModeIndicator');
+      const toggleBtn = document.getElementById('toggleCompareBtn');
+
+      if (isCompareMode) {
+        // 進入比較模式
+        checkboxHeader.style.display = '';
+        checkboxCells.forEach(cell => cell.style.display = '');
+        startCompareBtn.style.display = '';
+        modeIndicator.style.display = '';
+        toggleBtn.textContent = '❌ 退出比較模式';
+        toggleBtn.style.background = 'var(--color-danger)';
+      } else {
+        // 退出比較模式
+        checkboxHeader.style.display = 'none';
+        checkboxCells.forEach(cell => cell.style.display = 'none');
+        startCompareBtn.style.display = 'none';
+        modeIndicator.style.display = 'none';
+        toggleBtn.textContent = '📊 切換比較模式';
+        toggleBtn.style.background = 'var(--color-warning)';
+
+        // 清除所有選擇
+        document.querySelectorAll('.compare-checkbox').forEach(cb => cb.checked = false);
+        selectedRecords = [];
+        document.getElementById('compareSection').classList.remove('show');
+      }
+    }
+
+    // 更新選擇狀態
+    function updateCompareSelection() {
+      const checkboxes = document.querySelectorAll('.compare-checkbox');
+      selectedRecords = [];
+
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          selectedRecords.push(parseInt(cb.dataset.index));
+        }
+      });
+
+      // 最多選擇2筆
+      if (selectedRecords.length >= 2) {
+        checkboxes.forEach(cb => {
+          if (!cb.checked) {
+            cb.disabled = true;
+          }
+        });
+      } else {
+        checkboxes.forEach(cb => cb.disabled = false);
+      }
+
+      // 更新顯示
+      document.getElementById('selectedCount').textContent = selectedRecords.length;
+
+      // 啟用/停用開始比較按鈕
+      const startCompareBtn = document.getElementById('startCompareBtn');
+      startCompareBtn.disabled = selectedRecords.length !== 2;
+    }
+
+    // 開始比較
+    function startComparison() {
+      if (selectedRecords.length !== 2) {
+        showNotification('請選擇兩筆紀錄進行比較', 'error');
+        return;
+      }
+
+      const record1 = allHistoryRecords[selectedRecords[0]];
+      const record2 = allHistoryRecords[selectedRecords[1]];
+
+      displayComparison(record1, record2, selectedRecords[0], selectedRecords[1]);
+
+      // 滾動到比較區塊
+      document.getElementById('compareSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 顯示比較結果
+    function displayComparison(record1, record2, index1, index2) {
+      const recordName1 = `第 ${allHistoryRecords.length - index1} 次評估`;
+      const recordName2 = `第 ${allHistoryRecords.length - index2} 次評估`;
+
+      const date1 = new Date(record1.date).toLocaleDateString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+
+      const date2 = new Date(record2.date).toLocaleDateString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+
+      const indicators = [
+        { key: 'MMSE', name: 'MMSE', unit: '分' },
+        { key: 'MAS', name: 'MAS', unit: '分' },
+        { key: 'MI_UL', name: 'MI_UL', unit: '分' },
+        { key: 'TCT', name: 'TCT', unit: '分' },
+        { key: 'Reach', name: 'Reach', unit: '分' },
+        { key: 'HandToMouth', name: 'HandToMouth', unit: '分' },
+        { key: 'Pinch', name: 'Pinch', unit: '分' },
+        { key: 'NineHole', name: 'NineHole', unit: '秒' },
+        { key: 'BoxBlock', name: 'BoxBlock', unit: '個' }
+      ];
+
+      // 判斷哪個記錄是較早的（用於標記「新」）
+      const isRecord1Earlier = new Date(record1.date) < new Date(record2.date);
+
+      let comparisonHTML = `
+        <div class="compare-header">📊 紀錄比較分析</div>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3>${recordName1} (${date1})</h3>
+            <table class="compare-table">
+      `;
+
+      indicators.forEach(ind => {
+        const val1 = record1.observations[ind.key];
+        const hasValue1 = val1 !== null && val1 !== undefined;
+        let displayValue = hasValue1 ? `${val1} ${ind.unit}` : '<span style="color: var(--color-text-muted);">未測量</span>';
+
+        // 如果 record1 較晚且有值，但 record2 沒有值，標記為「新」
+        if (!isRecord1Earlier && hasValue1 && (record2.observations[ind.key] === null || record2.observations[ind.key] === undefined)) {
+          displayValue += ' <span style="color: var(--color-success); font-weight: 600; margin-left: 0.5rem;">🆕 新</span>';
+        }
+
+        comparisonHTML += `
+          <tr>
+            <td>${ind.name}</td>
+            <td>${displayValue}</td>
+          </tr>
+        `;
+      });
+
+      comparisonHTML += `
+            </table>
+          </div>
+
+          <div class="compare-card">
+            <h3>${recordName2} (${date2})</h3>
+            <table class="compare-table">
+      `;
+
+      indicators.forEach(ind => {
+        const val2 = record2.observations[ind.key];
+        const hasValue2 = val2 !== null && val2 !== undefined;
+        let displayValue = hasValue2 ? `${val2} ${ind.unit}` : '<span style="color: var(--color-text-muted);">未測量</span>';
+
+        // 如果 record2 較晚且有值，但 record1 沒有值，標記為「新」
+        if (isRecord1Earlier && hasValue2 && (record1.observations[ind.key] === null || record1.observations[ind.key] === undefined)) {
+          displayValue += ' <span style="color: var(--color-success); font-weight: 600; margin-left: 0.5rem;">🆕 新</span>';
+        }
+
+        comparisonHTML += `
+          <tr>
+            <td>${ind.name}</td>
+            <td>${displayValue}</td>
+          </tr>
+        `;
+      });
+
+      comparisonHTML += `
+            </table>
+          </div>
+        </div>
+
+        <!-- 雷達圖 -->
+        <div class="chart-container">
+          <canvas id="comparisonRadarChart"></canvas>
+        </div>
+
+        <!-- 差異分析 -->
+        <div class="difference-summary">
+          <h3>差異分析</h3>
+          <div id="differenceSummaryContent"></div>
+        </div>
+      `;
+
+      const compareSection = document.getElementById('compareSection');
+      compareSection.innerHTML = comparisonHTML;
+      compareSection.classList.add('show');
+
+      // 繪製雷達圖和差異分析
+      setTimeout(() => {
+        drawRadarChart(record1, record2, recordName1, recordName2, indicators);
+        generateDifferenceSummary(record1, record2, indicators);
+      }, 100);
+    }
+
+    // 繪製雷達圖
+    function drawRadarChart(record1, record2, label1, label2, indicators) {
+      const ctx = document.getElementById('comparisonRadarChart');
+      if (!ctx) return;
+
+      // 銷毀舊圖表
+      if (comparisonChart) {
+        comparisonChart.destroy();
+      }
+
+      // 使用所有項目作為 labels
+      const labels = indicators.map(ind => ind.key);
+
+      // 標準化數值（轉換為0-100的範圍）
+      const normalizeValue = (key, value) => {
+        if (value === null || value === undefined) return 0;
+
+        const ranges = {
+          'MMSE': 30,
+          'MAS': 4,
+          'MI_UL': 99,
+          'TCT': 100,
+          'Reach': 5,
+          'HandToMouth': 5,
+          'Pinch': 42,
+          'NineHole': 999, // 越小越好，需反轉
+          'BoxBlock': 100
+        };
+
+        const maxValue = ranges[key] || 100;
+
+        // NineHole 越小越好，需要反轉
+        if (key === 'NineHole') {
+          return Math.max(0, 100 - (value / maxValue * 100));
+        }
+
+        return (value / maxValue) * 100;
+      };
+
+      const data1 = labels.map(key => normalizeValue(key, record1.observations[key]));
+      const data2 = labels.map(key => normalizeValue(key, record2.observations[key]));
+
+      comparisonChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: label1,
+              data: data1,
+              borderColor: 'rgb(8, 145, 178)',
+              backgroundColor: 'rgba(8, 145, 178, 0.2)',
+              borderWidth: 2,
+              pointBackgroundColor: 'rgb(8, 145, 178)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgb(8, 145, 178)'
+            },
+            {
+              label: label2,
+              data: data2,
+              borderColor: 'rgb(245, 158, 11)',
+              backgroundColor: 'rgba(245, 158, 11, 0.2)',
+              borderWidth: 2,
+              pointBackgroundColor: 'rgb(245, 158, 11)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgb(245, 158, 11)'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                stepSize: 20
+              },
+              pointLabels: {
+                font: {
+                  size: 12,
+                  weight: 'bold'
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                },
+                padding: 15
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.dataset.label || '';
+                  const value = context.parsed.r.toFixed(1);
+                  return `${label}: ${value}%`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 生成差異分析
+    function generateDifferenceSummary(record1, record2, indicators) {
+      const container = document.getElementById('differenceSummaryContent');
+      let summaryHTML = '';
+
+      indicators.forEach(ind => {
+        const val1 = record1.observations[ind.key];
+        const val2 = record2.observations[ind.key];
+
+        if (val1 !== null && val1 !== undefined && val2 !== null && val2 !== undefined) {
+          const diff = val2 - val1;
+          const diffPercent = val1 !== 0 ? ((diff / val1) * 100).toFixed(1) : 0;
+
+          let diffClass = '';
+          let arrow = '';
+
+          // NineHole越小越好
+          if (ind.key === 'NineHole') {
+            if (diff < 0) {
+              diffClass = 'positive';
+              arrow = '↓';
+            } else if (diff > 0) {
+              diffClass = 'negative';
+              arrow = '↑';
+            }
+          } else {
+            // 其他指標越大越好
+            if (diff > 0) {
+              diffClass = 'positive';
+              arrow = '↑';
+            } else if (diff < 0) {
+              diffClass = 'negative';
+              arrow = '↓';
+            }
+          }
+
+          if (diff !== 0) {
+            summaryHTML += `
+              <div class="difference-item">
+                <span>${ind.name}</span>
+                <span class="difference-value ${diffClass}">
+                  ${arrow} ${Math.abs(diff).toFixed(1)} ${ind.unit} (${diffPercent}%)
+                </span>
+              </div>
+            `;
+          }
+        }
+      });
+
+      if (summaryHTML === '') {
+        summaryHTML = '<div style="text-align: center; color: var(--color-text-muted);">兩次評估的指標數值相同</div>';
+      }
+
+      container.innerHTML = summaryHTML;
+    }
+
+    // 頁面加載時初始化
+    window.addEventListener('DOMContentLoaded', initialize);
+  </script>
+
+</body>
+</html>

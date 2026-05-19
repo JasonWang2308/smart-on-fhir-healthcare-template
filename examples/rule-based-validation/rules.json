@@ -1,0 +1,76 @@
+[
+  {
+    "deptCode": "GP",
+    "deptDisplay": "General Practice",
+    "procedureRules": [
+      {
+        "code": "ANNUAL-PHYS",
+        "display": "Annual physical examination",
+        "minAge": 18,
+        "frequencyYears": 1,
+        "_note": "Illustrative rule: adult annual physical, once per year."
+      },
+      {
+        "code": "BIENNIAL-PHYS",
+        "display": "Biennial physical examination",
+        "minAge": 40,
+        "frequencyYears": 2,
+        "_note": "Illustrative rule: extended adult physical, once every 2 years."
+      }
+    ]
+  },
+  {
+    "deptCode": "PED",
+    "deptDisplay": "Pediatrics",
+    "procedureRules": [
+      {
+        "code": "WCV-INF",
+        "display": "Well-child visit (infant)",
+        "minAgeMonths": 0,
+        "maxAgeMonths": 12,
+        "_note": "Illustrative rule: each age window can be billed only once."
+      }
+    ]
+  },
+  {
+    "deptCode": "OB",
+    "deptDisplay": "Obstetrics",
+    "procedureRules": [
+      {
+        "code": "PNV-1",
+        "display": "Routine prenatal visit (1st)",
+        "_note": "Illustrative rule: once per pregnancy."
+      },
+      {
+        "code": "PNV-2",
+        "display": "Routine prenatal visit (2nd)",
+        "_note": "Illustrative rule: once per pregnancy."
+      },
+      {
+        "code": "PNV-3",
+        "display": "Routine prenatal visit (3rd)",
+        "_note": "Illustrative rule: once per pregnancy."
+      }
+    ]
+  },
+  {
+    "deptCode": "ONC",
+    "deptDisplay": "Oncology / Screening",
+    "procedureRules": [
+      {
+        "code": "MAMMO",
+        "display": "Mammography screening",
+        "minAge": 40,
+        "frequencyYears": 2,
+        "_note": "Illustrative rule: once every 2 years for adults 40+."
+      },
+      {
+        "code": "COLON",
+        "display": "Colorectal cancer screening",
+        "minAge": 50,
+        "frequencyYears": 3,
+        "_note": "Illustrative rule: once every 3 years for adults 50+."
+      }
+    ]
+  }
+]

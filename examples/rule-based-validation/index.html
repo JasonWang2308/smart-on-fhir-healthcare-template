@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Clinical Rule Validation Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="CONFIG-V1.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+      background: #f3f4f6;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card.hidden {
+      display: none !important;
+    }
+
+    .dept-btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      background: #e5e7eb;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      border: 2px solid transparent;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dept-btn:hover {
+      background: #d1d5db;
+      transform: translateY(-2px);
+    }
+
+    .dept-btn.active {
+      background: #3b82f6;
+      color: white;
+      border-color: #2563eb;
+      font-weight: bold;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .procedure-btn {
+      padding: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+
+    .procedure-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(59, 130, 246, 0.2);
+    }
+
+    /* 新增的通知動畫 */
+    @keyframes slideDownIn {
+      from {
+        transform: translateY(-100px) translateX(-50%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) translateX(-50%);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideDownOut {
+      from {
+        transform: translateY(0) translateX(-50%);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-100px) translateX(-50%);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-blue-600 to-blue-500 text-white p-6 shadow-lg">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold">Clinical Rule Validation</h1>
+        <p class="text-blue-100 mt-1">maternal / children / 成人 / 癌症篩檢查核</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="bg-white/20 px-4 py-2 rounded-lg" id="userDisplay"></span>
+        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition">
+          登出
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    
+    <!-- 1. 病人查詢卡片 -->
+    <div class="card active" id="searchCard">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-500">
+        1️⃣ 輸入病人身分
+      </h2>
+      <p class="text-gray-600 mb-4">可輸入:Insurance Card No. / National ID No.</p>
+      
+      <div class="flex gap-4">
+        <input
+          id="pidInput"
+          type="text"
+          placeholder="例如 A223456002"
+          class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+        >
+        <button
+          onclick="searchPatient()"
+          class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition"
+        >
+          查詢病人
+        </button>
+      </div>
+
+      <div id="patientInfo" class="mt-4 p-4 bg-blue-50 rounded-lg text-lg"></div>
+    </div>
+
+    <!-- 2. 近期就醫紀錄 -->
+    <div class="card hidden" id="encounterCard">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-500">
+        📋 近期就醫紀錄
+      </h2>
+      <div id="encounterList" class="space-y-3"></div>
+    </div>
+
+    <!-- 3. 科別選擇 -->
+    <div class="card hidden" id="deptCard">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-500">
+        2️⃣ 選擇科別
+      </h2>
+      <p class="text-gray-600 mb-4">請選擇科別,系統會根據不同科別顯示適用的檢查項目</p>
+      <div class="flex flex-wrap gap-3" id="deptPills"></div>
+    </div>
+
+    <!-- 4. 當前可做的檢查 -->
+    <div class="card hidden" id="eligibleCard">
+      <h2 id="eligibleTitle" class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-500">
+        3️⃣ 當前可做的檢查
+      </h2>
+      <p id="contextInfo" class="text-gray-600 mb-4 text-lg"></p>
+      <div id="eligibleList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- 5. 既往紀錄 -->
+    <div class="card hidden" id="historyCard">
+      <h2 id="historyTitle" class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-blue-500">
+        4️⃣ 既往紀錄
+      </h2>
+      <div id="historyBody" class="space-y-4"></div>
+    </div>
+
+    <!-- 查詢下一位病人按鈕 -->
+    <div class="mt-8 flex justify-center">
+      <button
+        onclick="resetAndScrollTop()"
+        class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-lg transition-all flex items-center gap-2"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        查詢下一位病人
+      </button>
+    </div>
+  </div>
+
+  <script src="mch-rules.js"></script>
+  <script src="mch-logic.js"></script>
+
+  <script>
+    // =============================
+    // 初始化
+    // =============================
+    async function initialize() {
+      console.log("🚀 初始化 ClinicalRules 系統");
+      if (!checkAuth()) return;
+      await loadRules();
+      showCard('searchCard', true);
+
+      // Enter 鍵查詢
+      document.getElementById("pidInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") searchPatient();
+      });
+
+      // 若由 SMART Launch 帶入病人 context，自動載入
+      const launchPatient = localStorage.getItem('launch_patient');
+      if (launchPatient) {
+        console.log("🏥 自動載入 SMART 病人:", launchPatient);
+        await loadPatientByFhirId(launchPatient);
+      }
+    }
+
+    // =============================
+    // 檢查認證
+    // =============================
+    function checkAuth() {
+      const oauth = localStorage.getItem("access_token");
+
+      if (!oauth) {
+        showNotification("未偵測到 SMART 授權，請從 EHR 重新啟動應用", "error");
+        setTimeout(() => {
+          window.location.href = "smart-launch.html";
+        }, 2000);
+        return false;
+      }
+
+      const userDisplay = document.getElementById("userDisplay");
+      if (userDisplay) {
+        userDisplay.textContent = `🏥 EHR 已連線`;
+      }
+
+      console.log("✅ SMART 授權確認");
+      return true;
+    }
+
+    // =============================
+    // 登出
+    // =============================
+    function logout() {
+      if (confirm("確認要結束本次 EHR 連線嗎?")) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('launch_patient');
+        localStorage.removeItem('fhir_iss');
+        sessionStorage.clear();
+        window.location.href = "smart-launch.html";
+      }
+    }
+
+    // =============================
+    // 顯示/隱藏卡片
+    // =============================
+    function showCard(cardId, show = true) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        if (show) {
+          card.classList.remove("hidden");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              card.classList.add("active");
+            });
+          });
+        } else {
+          card.classList.remove("active");
+          card.classList.add("hidden");
+        }
+      }
+    }
+
+    // =============================
+    // 重置並滾動到頂部
+    // =============================
+    function resetAndScrollTop() {
+      document.getElementById("pidInput").value = "";
+      
+      // 隱藏所有卡片
+      showCard('encounterCard', false);
+      showCard('deptCard', false);
+      showCard('eligibleCard', false);
+      showCard('historyCard', false);
+      
+      // 清空內容
+      document.getElementById("patientInfo").innerHTML = "";
+      document.getElementById("encounterList").innerHTML = "";
+      document.getElementById("deptPills").innerHTML = "";
+      document.getElementById("eligibleList").innerHTML = "";
+      document.getElementById("historyBody").innerHTML = "";
+      
+      // 重置全局變量
+      ClinicalRules.currentPatient = null;
+      ClinicalRules.currentDept = null;
+      ClinicalRules.patientAgeMonths = null;
+      ClinicalRules.patientAgeYears = null;
+      ClinicalRules.patientGestWeek = null;
+      ClinicalRules.patientHasPolio = false;
+      ClinicalRules.taiwanEthnicity = false;
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById("pidInput").focus();
+      
+      showNotification("已重置,請輸入下一位病人的ID", "info");
+    }
+
+    // =============================
+    // 通知系統 - 從上往下滑入
+    // =============================
+    function showNotification(message, type = "info") {
+      const existing = document.querySelector(".notification");
+      if (existing) existing.remove();
+      
+      const notification = document.createElement("div");
+      notification.className = "notification";
+      
+      // 根據類型設置顏色
+      let bgColor, borderColor, textColor, icon;
+      switch(type) {
+        case "error":
+          bgColor = "#fee";
+          borderColor = "#f99";
+          textColor = "#c00";
+          icon = "❌";
+          break;
+        case "success":
+          bgColor = "#efe";
+          borderColor = "#9f9";
+          textColor = "#070";
+          icon = "✅";
+          break;
+        case "warning":
+          bgColor = "#fffbeb";
+          borderColor = "#fbbf24";
+          textColor = "#92400e";
+          icon = "⚠️";
+          break;
+        default: // info
+          bgColor = "#eff6ff";
+          borderColor = "#93c5fd";
+          textColor = "#1e40af";
+          icon = "ℹ️";
+      }
+      
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-100px);
+        padding: 16px 24px;
+        background: ${bgColor};
+        border: 1px solid ${borderColor};
+        border-radius: 10px;
+        z-index: 9999;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        min-width: 300px;
+        max-width: 500px;
+        animation: slideDownIn 0.4s ease forwards;
+        color: ${textColor};
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      `;
+      
+      notification.innerHTML = `
+        <span style="font-size: 20px;">${icon}</span>
+        <span style="flex: 1;">${message}</span>
+        <button onclick="this.parentElement.remove()" style="
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+          color: #666;
+          padding: 0;
+          line-height: 1;
+          width: 24px;
+          height: 24px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          transition: background-color 0.2s;
+        " onmouseover="this.style.backgroundColor='rgba(0,0,0,0.1)'" onmouseout="this.style.backgroundColor='transparent'">
+          ×
+        </button>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // 設置自動消失時間
+      const duration = type === "error" ? 3000 : 3000;
+      setTimeout(() => {
+        if (notification.parentElement) {
+          notification.style.animation = "slideDownOut 0.3s ease forwards";
+          setTimeout(() => {
+            if (notification.parentElement) {
+              notification.remove();
+            }
+          }, 300);
+        }
+      }, duration);
+      
+      // 點擊通知時也可以關閉
+      notification.addEventListener('click', function(e) {
+        if (e.target === this || e.target.tagName === 'SPAN') {
+          this.style.animation = "slideDownOut 0.4s ease forwards";
+          setTimeout(() => {
+            if (this.parentElement) {
+              this.remove();
+            }
+          }, 400);
+        }
+      });
+    }
+
+    // 頁面加載時初始化
+    window.addEventListener('DOMContentLoaded', initialize);
+  </script>
+</body>
+</html>

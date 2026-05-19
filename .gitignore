@@ -1,0 +1,32 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+
+# SQLite
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+package-lock.json
+npm-debug.log
+
+# secrets
+.env
+.env.local
+backend/AuthApi/appsettings.Production.json
+backend/oauth-server/.env
+
+# logs / temp
+*.log
+*.tmp
